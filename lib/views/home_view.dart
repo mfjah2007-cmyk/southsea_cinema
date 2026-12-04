@@ -44,11 +44,16 @@ class HomeView extends StatelessWidget {
           }
 
           // Display an error if the movies cannot be loaded.
-          if (snapshot.hasError) {
-            return const Center(
-              child: Text('Unable to load movies.'),
-            );
-          }
+        if (snapshot.hasError) {
+          debugPrint('Movie loading error: ${snapshot.error}');
+          debugPrint('Stack trace: ${snapshot.stackTrace}');
+
+         return Center(
+            child: Text(
+              'Unable to load movies: ${snapshot.error}',
+      ),
+          );
+        }
 
           // Get the loaded movie list.
           final movies = snapshot.data ?? [];
