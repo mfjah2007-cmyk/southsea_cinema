@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/database/cinema_database.dart';
 import 'package:southsea_cinema/models/order_record.dart';
+import 'package:southsea_cinema/models/order_item.dart';
 
 class OrderHistoryView extends StatefulWidget {
   const OrderHistoryView({super.key});
@@ -26,6 +26,10 @@ class _OrderHistoryViewState extends State<OrderHistoryView> {
     });
 
     await _orders;
+  }
+
+  Future<List<OrderItem>> _getItems(int orderId) {
+    return CinemaDatabase.instance.getOrderItems(orderId);
   }
 
   @override
@@ -80,31 +84,76 @@ class _OrderHistoryViewState extends State<OrderHistoryView> {
                 return Card(
                   color: cinemaSurface,
                   margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    title: Text(
-                      'Order #${order.orderNumber}',
-                      style: const TextStyle(
-                        color: cinemaFontWhite,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        '${order.summary}\n${order.date}',
-                        style: const TextStyle(
-                          color: cinemaFontWhite,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Order #${order.orderNumber}',
+                          style: const TextStyle(
+                            color: cinemaFontWhite,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 8),
+                        Text(
+                          order.date,
+                          style: const TextStyle(color: cinemaFontWhite),
+                        ),
+                        const SizedBox(height: 8),
+                        FutureBuilder<List<OrderItem>>(
+                          future: _getItems(order.id!),
+                          builder: (context, itemSnapshot) {
+                            if (itemSnapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const CircularProgressIndicator();
+                            }
+
+                            if (itemSnapshot.hasError) {
+                              return const Text(
+                                'Unable to load movie details.',
+                                style: TextStyle(color: cinemaFontWhite),
+                              );
+                            }
+
+                            final items = itemSnapshot.data ?? [];
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (OrderItem item in items)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 4,
+                                    ),
+                                    child: Text(
+                                      '${item.movieTitle} x ${item.quantity} - £${item.ticketPrice.toStringAsFixed(2)} each',
+                                      style: const TextStyle(
+                                        color: cinemaFontWhite,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          order.summary,
+                          style: const TextStyle(color: cinemaFontWhite),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Total: £${order.total.toStringAsFixed(2)}',
+                          style: const TextStyle(
+                            color: cinemaBrand,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
-                    trailing: Text(
-                      '£${order.total.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        color: cinemaBrand,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    isThreeLine: true,
                   ),
                 );
               },
