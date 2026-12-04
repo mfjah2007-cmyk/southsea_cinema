@@ -1,8 +1,8 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:southsea_cinema/database/cinema_database.dart';
 import 'package:southsea_cinema/models/order_record.dart';
+import 'package:southsea_cinema/models/order_item.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +17,10 @@ void main() {
     testDatabase = await databaseFactory.openDatabase(
       inMemoryDatabasePath,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
         onCreate: (db, version) async {
           await db.execute('''
             CREATE TABLE orders (
@@ -26,6 +29,18 @@ void main() {
               summary TEXT NOT NULL,
               total REAL NOT NULL,
               date TEXT NOT NULL
+            )
+          ''');
+
+          await db.execute('''
+            CREATE TABLE order_items (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              order_id INTEGER NOT NULL,
+              movie_id TEXT NOT NULL,
+              movie_title TEXT NOT NULL,
+              ticket_price REAL NOT NULL,
+              quantity INTEGER NOT NULL,
+              FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
             )
           ''');
         },
@@ -83,5 +98,55 @@ void main() {
     final nextNumber = await cinemaDatabase.getNextOrderNumber();
 
     expect(nextNumber, 2);
+  });
+
+  test('insertOrderItem saves a movie item', () async {
+    final orderId = await cinemaDatabase.insertOrder(
+      const OrderRecord(
+        orderNumber: 1,
+        summary: 'The Maze Runner x 2',
+        total: 15.00,
+        date: '2026-12-04',
+      ),
+    );
+
+    final itemId = await cinemaDatabase.insertOrderItem(
+      OrderItem(
+        orderId: orderId,
+        movieId: '1',
+        movieTitle: 'The Maze Runner',
+        ticketPrice: 7.50,
+        quantity: 2,
+      ),
+    );
+
+    expect(itemId, 1);
+  });
+
+  test('getOrderItems retrieves movie items for an order', () async {
+    final orderId = await cinemaDatabase.insertOrder(
+      const OrderRecord(
+        orderNumber: 1,
+        summary: 'The Maze Runner x 2',
+        total: 15.00,
+        date: '2026-12-04',
+      ),
+    );
+
+    await cinemaDatabase.insertOrderItem(
+      OrderItem(
+        orderId: orderId,
+        movieId: '1',
+        movieTitle: 'The Maze Runner',
+        ticketPrice: 7.50,
+        quantity: 2,
+      ),
+    );
+
+    final items = await cinemaDatabase.getOrderItems(orderId);
+
+    expect(items.length, 1);
+    expect(items.first.movieTitle, 'The Maze Runner');
+    expect(items.first.quantity, 2);
   });
 }
