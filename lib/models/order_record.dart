@@ -15,7 +15,7 @@ class OrderRecord {
   });
 
   Map<String, Object?> toMap() {
-    final Map<String, Object?> data = <String, Object?>{
+    final Map<String, Object?> data = {
       'order_number': orderNumber,
       'summary': summary,
       'total': total,
@@ -30,18 +30,13 @@ class OrderRecord {
   }
 
   factory OrderRecord.fromMap(Map<String, Object?> map) {
-    final int orderNumber = map['order_number'] as int;
-    final String summary = map['summary'] as String;
-    final num totalNumber = map['total'] as num;
-    final double total = totalNumber.toDouble();
-    final String date = map['date'] as String;
-
     return OrderRecord(
       id: map['id'] as int?,
-      orderNumber: orderNumber,
-      summary: summary,
-      total: total,
-      date: date,
+      orderNumber: map['order_number'] as int,
+      summary: map['summary'] as String,
+      total: (map['total'] as num).toDouble(),
+      date: map['date'] as String,
     );
   }
 }
+
