@@ -12,41 +12,6 @@ class CinemaDatabase {
 
   void setDatabase(Database? db) {
     _database = db;
-  
-  
-Future<int> insertOrder(OrderRecord order) async {
-  final Database db = await database;
-
-  return await db.insert(
-    'orders',
-    order.toMap(),
-  );
-}
-
-Future<List<OrderRecord>> getOrders() async {
-  final Database db = await database;
-
-  final List<Map<String, Object?>> maps = await db.query(
-    'orders',
-    orderBy: 'order_number DESC',
-  );
-
-  return maps.map((map) => OrderRecord.fromMap(map)).toList();
-}
-
-Future<int> getNextOrderNumber() async {
-  final Database db = await database;
-
-  final List<Map<String, Object?>> result = await db.rawQuery(
-    'SELECT MAX(order_number) AS max_order_number FROM orders',
-  );
-
-  final int? maxOrderNumber = result.first['max_order_number'] as int?;
-
-  return (maxOrderNumber ?? 0) + 1;
-}
-
-  
   }
 
   Future<Database> get database async {
@@ -83,4 +48,37 @@ Future<int> getNextOrderNumber() async {
       )
     ''');
   }
+
+  Future<int> insertOrder(OrderRecord order) async {
+    final Database db = await database;
+
+    return await db.insert(
+      'orders',
+      order.toMap(),
+    );
+  }
+
+  Future<List<OrderRecord>> getOrders() async {
+    final Database db = await database;
+
+    final List<Map<String, Object?>> maps = await db.query(
+      'orders',
+      orderBy: 'order_number DESC',
+    );
+
+    return maps.map((map) => OrderRecord.fromMap(map)).toList();
+  }
+
+  Future<int> getNextOrderNumber() async {
+    final Database db = await database;
+
+    final List<Map<String, Object?>> result = await db.rawQuery(
+      'SELECT MAX(order_number) AS max_order_number FROM orders',
+    );
+
+    final int? maxOrderNumber = result.first['max_order_number'] as int?;
+
+    return (maxOrderNumber ?? 0) + 1;
+  }
 }
+
