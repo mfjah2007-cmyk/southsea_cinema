@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
-import 'package:southsea_cinema/services/basket_service.dart';
+import 'package:southsea_cinema/models/cart.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/views/checkout_view.dart';
 import 'package:southsea_cinema/widgets/basket_button.dart';
 
 class BasketView extends StatefulWidget {
-  const BasketView({super.key});
+  final Cart cart;
+
+  const BasketView({
+    super.key,
+    required this.cart,
+  });
 
   @override
   State<BasketView> createState() => _BasketViewState();
@@ -29,7 +34,7 @@ class _BasketViewState extends State<BasketView> {
         ],
       ),
       drawer: const NavDrawer(),
-      body: BasketService.instance.items.isEmpty
+      body: widget.cart.items.isEmpty
           ? const Center(
               child: Text(
                 'Your basket is empty.',
@@ -42,7 +47,7 @@ class _BasketViewState extends State<BasketView> {
           : ListView(
               padding: const EdgeInsets.all(12),
               children: [
-                for (int i = 0; i < BasketService.instance.items.length; i++)
+                for (int i = 0; i < widget.cart.items.length; i++)
                   Card(
                     color: Colors.white,
                     margin: const EdgeInsets.only(bottom: 12),
@@ -52,7 +57,7 @@ class _BasketViewState extends State<BasketView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            BasketService.instance.items[i].movie.title,
+                            widget.cart.items[i].movie.title,
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
@@ -61,17 +66,17 @@ class _BasketViewState extends State<BasketView> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Tickets: ${BasketService.instance.items[i].quantity}',
+                            'Tickets: ${widget.cart.items[i].quantity}',
                             style: const TextStyle(color: Colors.black),
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            'Price per ticket: £${BasketService.instance.items[i].movie.ticketPrice.toStringAsFixed(2)}',
+                            'Price per ticket: £${widget.cart.items[i].movie.ticketPrice.toStringAsFixed(2)}',
                             style: const TextStyle(color: Colors.black),
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            'Subtotal: £${BasketService.instance.items[i].totalPrice.toStringAsFixed(2)}',
+                            'Subtotal: £${widget.cart.items[i].totalPrice.toStringAsFixed(2)}',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               color: Colors.black,
@@ -81,7 +86,7 @@ class _BasketViewState extends State<BasketView> {
                           TextButton(
                             onPressed: () {
                               setState(() {
-                                BasketService.instance.removeMovie(i);
+                                widget.cart.removeMovie(i);
                               });
                             },
                             child: const Text('REMOVE'),
@@ -92,7 +97,7 @@ class _BasketViewState extends State<BasketView> {
                   ),
                 const SizedBox(height: 15),
                 Text(
-                  'Basket Total: £${BasketService.instance.totalPrice.toStringAsFixed(2)}',
+                  'Basket Total: £${widget.cart.totalPrice.toStringAsFixed(2)}',
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -105,7 +110,9 @@ class _BasketViewState extends State<BasketView> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const CheckoutView(),
+                        builder: (context) => CheckoutView(
+                          cart: widget.cart,
+                        ),
                       ),
                     );
                   },
