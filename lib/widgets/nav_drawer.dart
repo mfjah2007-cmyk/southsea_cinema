@@ -41,6 +41,10 @@ class NavDrawer extends StatelessWidget {
               title: 'Customer Settings',
               route: '/settings',
             ),
+            const DrawerTile(
+              title: 'Order History',
+              route: '/order-history',
+            ),
           ],
         ),
       ),
