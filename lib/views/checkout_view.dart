@@ -1,5 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
+import 'package:southsea_cinema/database/cinema_database.dart';
+import 'package:southsea_cinema/models/order_record.dart';
 import 'package:southsea_cinema/services/basket_service.dart';
 import 'package:southsea_cinema/widgets/basket_button.dart';
 
@@ -14,7 +17,6 @@ class _CheckoutViewState extends State<CheckoutView> {
   final _formKey = GlobalKey<FormState>();
 
   final TextEditingController _nameController = TextEditingController();
-
   final TextEditingController _emailController = TextEditingController();
 
   bool _bookingConfirmed = false;
@@ -30,23 +32,51 @@ class _CheckoutViewState extends State<CheckoutView> {
     super.dispose();
   }
 
-  void _confirmBooking() {
+  Future<void> _confirmBooking() async {
     if (_formKey.currentState!.validate()) {
       final customerName = _nameController.text.trim();
       final customerEmail = _emailController.text.trim();
       final orderTotal = BasketService.instance.totalPrice;
       final ticketCount = BasketService.instance.totalQuantity;
 
-      setState(() {
-        _confirmedName = customerName;
-        _confirmedEmail = customerEmail;
-        _confirmedTotal = orderTotal;
-        _confirmedTickets = ticketCount;
+      final orderNumber =
+          await CinemaDatabase.instance.getNextOrderNumber();
 
-        _bookingConfirmed = true;
-      });
+      final String summary = BasketService.instance.items
+          .map((item) => '${item.movie.title} x ${item.quantity}')
+          .join(', ');
 
-      BasketService.instance.clearBasket();
+      final order = OrderRecord(
+        orderNumber: orderNumber,
+        summary: '$summary | Customer: $customerName | Email: $customerEmail',
+        total: orderTotal,
+        date: DateTime.now().toIso8601String(),
+      );
+
+           try {
+        await CinemaDatabase.instance.insertOrder(order);
+
+        if (!mounted) return;
+
+        setState(() {
+          _confirmedName = customerName;
+          _confirmedEmail = customerEmail;
+          _confirmedTotal = orderTotal;
+          _confirmedTickets = ticketCount;
+          _bookingConfirmed = true;
+        });
+
+        BasketService.instance.clearBasket();
+      } catch (e) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Unable to save your booking. Please try again.'),
+          ),
+        );
+      } 
+      }
     }
   }
 
@@ -118,7 +148,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                     ),
                     const SizedBox(height: 25),
                     const Text(
-                      'Your booking has been confirmed in this demonstration.',
+                      'Your booking has been confirmed.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: cinemaFontWhite,
@@ -149,10 +179,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                       color: cinemaFontWhite,
                     ),
                   ),
-
                   const SizedBox(height: 15),
-
-                  // Display each movie in the basket.
                   for (BasketItem item in BasketService.instance.items)
                     Card(
                       color: Colors.white,
@@ -179,9 +206,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                         ),
                       ),
                     ),
-
                   const SizedBox(height: 15),
-
                   Text(
                     'Total: £${BasketService.instance.totalPrice.toStringAsFixed(2)}',
                     style: const TextStyle(
@@ -190,9 +215,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                       color: cinemaFontWhite,
                     ),
                   ),
-
                   const SizedBox(height: 30),
-
                   const Text(
                     'Customer Details',
                     style: TextStyle(
@@ -201,9 +224,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                       color: cinemaFontWhite,
                     ),
                   ),
-
                   const SizedBox(height: 15),
-
                   Form(
                     key: _formKey,
                     child: Column(
