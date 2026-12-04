@@ -3,11 +3,16 @@ import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/database/cinema_database.dart';
 import 'package:southsea_cinema/models/order_record.dart';
 import 'package:southsea_cinema/models/order_item.dart';
-import 'package:southsea_cinema/services/basket_service.dart';
+import 'package:southsea_cinema/models/cart.dart';
 import 'package:southsea_cinema/widgets/basket_button.dart';
 
 class CheckoutView extends StatefulWidget {
-  const CheckoutView({super.key});
+  final Cart cart;
+
+  const CheckoutView({
+    super.key,
+    required this.cart,
+  });
 
   @override
   State<CheckoutView> createState() => _CheckoutViewState();
@@ -36,11 +41,9 @@ class _CheckoutViewState extends State<CheckoutView> {
     if (_formKey.currentState!.validate()) {
       final customerName = _nameController.text.trim();
       final customerEmail = _emailController.text.trim();
-      final orderTotal = BasketService.instance.totalPrice;
-      final ticketCount = BasketService.instance.totalQuantity;
-      final basketItems = List<BasketItem>.from(
-        BasketService.instance.items,
-      );
+      final orderTotal = widget.cart.totalPrice;
+      final ticketCount = widget.cart.totalQuantity;
+      final basketItems = List<BasketItem>.from(widget.cart.items);
 
       try {
         final db = CinemaDatabase.instance;
@@ -81,7 +84,7 @@ class _CheckoutViewState extends State<CheckoutView> {
           _bookingConfirmed = true;
         });
 
-        BasketService.instance.clearBasket();
+        widget.cart.clearBasket();
       } catch (e) {
         if (!mounted) return;
 
@@ -194,7 +197,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                     ),
                   ),
                   const SizedBox(height: 15),
-                  for (BasketItem item in BasketService.instance.items)
+                  for (BasketItem item in widget.cart.items)
                     Card(
                       color: Colors.white,
                       child: ListTile(
@@ -222,7 +225,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                     ),
                   const SizedBox(height: 15),
                   Text(
-                    'Total: £${BasketService.instance.totalPrice.toStringAsFixed(2)}',
+                    'Total: £${widget.cart.totalPrice.toStringAsFixed(2)}',
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -280,7 +283,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: BasketService.instance.items.isEmpty
+                            onPressed: widget.cart.items.isEmpty
                                 ? null
                                 : _confirmBooking,
                             style: ElevatedButton.styleFrom(

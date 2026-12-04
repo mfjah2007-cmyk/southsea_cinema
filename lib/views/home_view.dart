@@ -8,8 +8,13 @@ import 'package:southsea_cinema/widgets/basket_button.dart';
 import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/models/cart.dart';
 
-class HomeView extends StatefulWidget {
-  const HomeView({super.key});
+class HomeView extends StatelessWidget {
+  final Cart cart;
+
+  const HomeView({
+    super.key,
+    required this.cart,
+  });
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -75,7 +80,7 @@ class _HomeViewState extends State<HomeView> {
                     MaterialPageRoute(
                       builder: (context) => MovieListing(
                         movie: movies[index],
-                        cart: _cart,
+                        cart: cart,
                       ),
                     ),
                   );

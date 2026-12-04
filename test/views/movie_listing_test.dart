@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/models/movie.dart';
-import 'package:southsea_cinema/services/basket_service.dart';
+import 'package:southsea_cinema/models/cart.dart';
 import 'package:southsea_cinema/views/movie_listing.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 
 void main() {
-  // Create a movie to use in the tests.
   const testMovie = Movie(
     id: '1',
     title: 'The Maze Runner',
@@ -17,21 +16,18 @@ void main() {
     imagePath: 'assets/images/maze_runner.jpeg',
   );
 
-  // Clear the basket before and after each test.
-  setUp(() {
-    BasketService.instance.clearBasket();
-  });
-
-  tearDown(() {
-    BasketService.instance.clearBasket();
-  });
-
-  Future<void> openMovieListing(WidgetTester tester) async {
+  Future<void> openMovieListing(
+    WidgetTester tester,
+    Cart cart,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: const MovieListing(movie: testMovie),
+        home: MovieListing(
+          movie: testMovie,
+          cart: cart,
+        ),
         routes: {
-          '/basket': (context) => const BasketView(),
+          '/basket': (context) => BasketView(cart: cart),
         },
       ),
     );
@@ -54,7 +50,9 @@ void main() {
 
   testWidgets('Selecting tickets updates the total price',
       (WidgetTester tester) async {
-    await openMovieListing(tester);
+    final cart = Cart();
+
+    await openMovieListing(tester, cart);
 
     await selectTickets(tester, '2');
 
@@ -63,7 +61,9 @@ void main() {
 
   testWidgets('Adding tickets displays a confirmation',
       (WidgetTester tester) async {
-    await openMovieListing(tester);
+    final cart = Cart();
+
+    await openMovieListing(tester, cart);
 
     await selectTickets(tester, '2');
 
@@ -78,12 +78,14 @@ void main() {
       findsOneWidget,
     );
 
-    expect(BasketService.instance.totalQuantity, 2);
+    expect(cart.totalQuantity, 2);
   });
 
   testWidgets('Adding zero tickets displays a warning',
       (WidgetTester tester) async {
-    await openMovieListing(tester);
+    final cart = Cart();
+
+    await openMovieListing(tester, cart);
 
     await tester.ensureVisible(find.text('ADD TO ORDER'));
     await tester.pumpAndSettle();
@@ -96,14 +98,16 @@ void main() {
       findsOneWidget,
     );
 
-    expect(BasketService.instance.totalQuantity, 0);
+    expect(cart.totalQuantity, 0);
   });
 
   testWidgets('Adding more than five tickets is prevented',
       (WidgetTester tester) async {
-    BasketService.instance.addMovie(testMovie, 4);
+    final cart = Cart();
 
-    await openMovieListing(tester);
+    cart.addMovie(testMovie, 4);
+
+    await openMovieListing(tester, cart);
 
     await selectTickets(tester, '2');
 
@@ -118,12 +122,14 @@ void main() {
       findsOneWidget,
     );
 
-    expect(BasketService.instance.totalQuantity, 4);
+    expect(cart.totalQuantity, 4);
   });
 
   testWidgets('Basket button opens the basket screen',
       (WidgetTester tester) async {
-    await openMovieListing(tester);
+    final cart = Cart();
+
+    await openMovieListing(tester, cart);
 
     await tester.tap(find.byTooltip('Open basket'));
     await tester.pumpAndSettle();

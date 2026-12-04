@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
+import 'package:southsea_cinema/models/cart.dart';
 import 'package:southsea_cinema/views/home_view.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
@@ -9,8 +10,15 @@ void main() {
   runApp(const SouthseaCinemaApp());
 }
 
-class SouthseaCinemaApp extends StatelessWidget {
+class SouthseaCinemaApp extends StatefulWidget {
   const SouthseaCinemaApp({super.key});
+
+  @override
+  State<SouthseaCinemaApp> createState() => _SouthseaCinemaAppState();
+}
+
+class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
+  final Cart _cart = Cart();
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +35,8 @@ class SouthseaCinemaApp extends StatelessWidget {
       ),
       initialRoute: '/',
       routes: {
-        '/': (context) => const HomeView(),
-        '/basket': (context) => const BasketView(),
+        '/': (context) => HomeView(cart: _cart),
+        '/basket': (context) => BasketView(cart: _cart),
         '/settings': (context) => const SettingsView(),
         '/order-history': (context) => const OrderHistoryView(),
       },
