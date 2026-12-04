@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/models/movie.dart';
-import 'package:southsea_cinema/services/basket_service.dart';
+import 'package:southsea_cinema/models/cart.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/basket_button.dart';
 
 class MovieListing extends StatefulWidget {
   final Movie movie;
+  final Cart cart;
 
   const MovieListing({
     super.key,
     required this.movie,
+    required this.cart,
   });
 
   @override
@@ -22,7 +24,6 @@ class _MovieListingState extends State<MovieListing> {
   int _ticketQuantity = 0;
   String _bookingMessage = '';
 
-  // Calculate the total price for the selected tickets.
   double get _totalPrice {
     return _ticketQuantity * widget.movie.ticketPrice;
   }
@@ -52,7 +53,6 @@ class _MovieListingState extends State<MovieListing> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Display the movie title and age rating.
               Text(
                 '${widget.movie.title} (${widget.movie.ageRating})',
                 style: const TextStyle(
@@ -60,10 +60,7 @@ class _MovieListingState extends State<MovieListing> {
                   color: cinemaFontWhite,
                 ),
               ),
-
               const SizedBox(height: 20),
-
-              // Display the complete movie poster.
               SizedBox(
                 height: 220,
                 width: double.infinity,
@@ -72,10 +69,7 @@ class _MovieListingState extends State<MovieListing> {
                   fit: BoxFit.contain,
                 ),
               ),
-
               const SizedBox(height: 20),
-
-              // Display the movie synopsis.
               Text(
                 widget.movie.synopsis,
                 style: const TextStyle(
@@ -83,9 +77,7 @@ class _MovieListingState extends State<MovieListing> {
                   color: cinemaFontWhite,
                 ),
               ),
-
               const SizedBox(height: 30),
-
               const Text(
                 'Southsea Cinema Room',
                 style: TextStyle(
@@ -93,10 +85,7 @@ class _MovieListingState extends State<MovieListing> {
                   color: cinemaFontWhite,
                 ),
               ),
-
               const SizedBox(height: 20),
-
-              // Display the screening date and time.
               Text(
                 widget.movie.screeningTime,
                 style: const TextStyle(
@@ -104,9 +93,7 @@ class _MovieListingState extends State<MovieListing> {
                   color: cinemaFontWhite,
                 ),
               ),
-
               const SizedBox(height: 30),
-
               const Text(
                 'Select Quantities (Up to 5 in total)',
                 style: TextStyle(
@@ -114,9 +101,7 @@ class _MovieListingState extends State<MovieListing> {
                   color: cinemaFontWhite,
                 ),
               ),
-
               const SizedBox(height: 20),
-
               const Text(
                 'Tickets',
                 style: TextStyle(
@@ -125,10 +110,7 @@ class _MovieListingState extends State<MovieListing> {
                   color: cinemaFontWhite,
                 ),
               ),
-
               const SizedBox(height: 12),
-
-              // Allow customers to select their ticket quantity.
               Row(
                 children: [
                   DropdownMenu<int>(
@@ -159,10 +141,7 @@ class _MovieListingState extends State<MovieListing> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 20),
-
-              // Display the calculated total price.
               Text(
                 'Total: £${_totalPrice.toStringAsFixed(2)}',
                 style: const TextStyle(
@@ -171,10 +150,7 @@ class _MovieListingState extends State<MovieListing> {
                   color: cinemaFontWhite,
                 ),
               ),
-
               const SizedBox(height: 30),
-
-              // Add the selected tickets to the basket.
               ElevatedButton(
                 onPressed: () {
                   if (_ticketQuantity == 0) {
@@ -182,8 +158,7 @@ class _MovieListingState extends State<MovieListing> {
                       _bookingMessage = 'Please select at least one ticket.';
                     });
                   } else {
-                    // Try to add the tickets to the basket.
-                    bool added = BasketService.instance.addMovie(
+                    bool added = widget.cart.addMovie(
                       widget.movie,
                       _ticketQuantity,
                     );
@@ -208,10 +183,7 @@ class _MovieListingState extends State<MovieListing> {
                 ),
                 child: const Text('ADD TO ORDER'),
               ),
-
               const SizedBox(height: 15),
-
-              // Display the booking confirmation.
               Text(
                 _bookingMessage,
                 style: const TextStyle(
@@ -219,16 +191,15 @@ class _MovieListingState extends State<MovieListing> {
                   color: cinemaFontWhite,
                 ),
               ),
-
               const SizedBox(height: 20),
-
-              // Navigate to the basket page.
               ElevatedButton(
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const BasketView(),
+                      builder: (context) => BasketView(
+                        cart: widget.cart,
+                      ),
                     ),
                   );
                 },
