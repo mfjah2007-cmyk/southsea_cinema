@@ -39,21 +39,21 @@ class _CheckoutViewState extends State<CheckoutView> {
       final orderTotal = BasketService.instance.totalPrice;
       final ticketCount = BasketService.instance.totalQuantity;
 
-      final orderNumber =
-          await CinemaDatabase.instance.getNextOrderNumber();
+      try {
+        final orderNumber =
+            await CinemaDatabase.instance.getNextOrderNumber();
 
-      final String summary = BasketService.instance.items
-          .map((item) => '${item.movie.title} x ${item.quantity}')
-          .join(', ');
+        final String summary = BasketService.instance.items
+            .map((item) => '${item.movie.title} x ${item.quantity}')
+            .join(', ');
 
-      final order = OrderRecord(
-        orderNumber: orderNumber,
-        summary: '$summary | Customer: $customerName | Email: $customerEmail',
-        total: orderTotal,
-        date: DateTime.now().toIso8601String(),
-      );
+        final order = OrderRecord(
+          orderNumber: orderNumber,
+          summary: '$summary | Customer: $customerName | Email: $customerEmail',
+          total: orderTotal,
+          date: DateTime.now().toIso8601String(),
+        );
 
-           try {
         await CinemaDatabase.instance.insertOrder(order);
 
         if (!mounted) return;
@@ -75,7 +75,6 @@ class _CheckoutViewState extends State<CheckoutView> {
             content: Text('Unable to save your booking. Please try again.'),
           ),
         );
-      } 
       }
     }
   }
