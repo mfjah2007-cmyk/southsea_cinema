@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/database/cinema_database.dart';
 import 'package:southsea_cinema/models/order_record.dart';
+import 'package:southsea_cinema/models/order_item.dart';
 import 'package:southsea_cinema/services/basket_service.dart';
 import 'package:southsea_cinema/widgets/basket_button.dart';
 
@@ -38,12 +38,15 @@ class _CheckoutViewState extends State<CheckoutView> {
       final customerEmail = _emailController.text.trim();
       final orderTotal = BasketService.instance.totalPrice;
       final ticketCount = BasketService.instance.totalQuantity;
+      final basketItems = List<BasketItem>.from(
+        BasketService.instance.items,
+      );
 
       try {
-        final orderNumber =
-            await CinemaDatabase.instance.getNextOrderNumber();
+        final db = CinemaDatabase.instance;
+        final orderNumber = await db.getNextOrderNumber();
 
-        final String summary = BasketService.instance.items
+        final String summary = basketItems
             .map((item) => '${item.movie.title} x ${item.quantity}')
             .join(', ');
 
@@ -54,7 +57,19 @@ class _CheckoutViewState extends State<CheckoutView> {
           date: DateTime.now().toIso8601String(),
         );
 
-        await CinemaDatabase.instance.insertOrder(order);
+        final orderId = await db.insertOrder(order);
+
+        for (BasketItem item in basketItems) {
+          await db.insertOrderItem(
+            OrderItem(
+              orderId: orderId,
+              movieId: item.movie.id,
+              movieTitle: item.movie.title,
+              ticketPrice: item.movie.ticketPrice,
+              quantity: item.quantity,
+            ),
+          );
+        }
 
         if (!mounted) return;
 
