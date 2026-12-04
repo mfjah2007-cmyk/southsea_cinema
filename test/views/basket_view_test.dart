@@ -1,7 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/models/movie.dart';
-import 'package:southsea_cinema/services/basket_service.dart';
+import 'package:southsea_cinema/models/cart.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 
 void main() {
@@ -15,18 +16,12 @@ void main() {
     imagePath: 'assets/images/maze_runner.jpeg',
   );
 
-  setUp(() {
-    BasketService.instance.clearBasket();
-  });
-
-  tearDown(() {
-    BasketService.instance.clearBasket();
-  });
-
   testWidgets('Basket screen displays correctly', (WidgetTester tester) async {
+    final cart = Cart();
+
     await tester.pumpWidget(
-      const MaterialApp(
-        home: BasketView(),
+      MaterialApp(
+        home: BasketView(cart: cart),
       ),
     );
 
@@ -34,11 +29,12 @@ void main() {
   });
 
   testWidgets('Added movie appears in the basket', (WidgetTester tester) async {
-    BasketService.instance.addMovie(testMovie, 2);
+    final cart = Cart();
+    cart.addMovie(testMovie, 2);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: BasketView(),
+      MaterialApp(
+        home: BasketView(cart: cart),
       ),
     );
 
@@ -47,32 +43,33 @@ void main() {
 
   testWidgets('Basket displays the correct ticket quantity',
       (WidgetTester tester) async {
-    BasketService.instance.addMovie(testMovie, 2);
+    final cart = Cart();
+    cart.addMovie(testMovie, 2);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: BasketView(),
+      MaterialApp(
+        home: BasketView(cart: cart),
       ),
     );
 
     expect(find.textContaining('2'), findsWidgets);
-    expect(BasketService.instance.totalQuantity, 2);
+    expect(cart.totalQuantity, 2);
   });
+
   testWidgets('Removing a movie empties the basket',
       (WidgetTester tester) async {
-    BasketService.instance.addMovie(testMovie, 2);
+    final cart = Cart();
+    cart.addMovie(testMovie, 2);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: BasketView(),
+      MaterialApp(
+        home: BasketView(cart: cart),
       ),
     );
 
-    // Tap the REMOVE button.
     await tester.tap(find.text('REMOVE'));
     await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
 
-    expect(BasketService.instance.items, isEmpty);
+    expect(cart.items, isEmpty);
   });
 }
