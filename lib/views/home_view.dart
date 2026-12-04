@@ -17,13 +17,6 @@ class HomeView extends StatelessWidget {
   });
 
   @override
-  State<HomeView> createState() => _HomeViewState();
-}
-
-class _HomeViewState extends State<HomeView> {
-  final Cart _cart = Cart();
-
-  @override
   Widget build(BuildContext context) {
     final moviesFuture = MovieRepository().getMovies();
 
